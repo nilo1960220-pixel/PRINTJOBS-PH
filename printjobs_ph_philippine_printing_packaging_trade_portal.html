@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintJobs PH | Philippine Printing & Packaging Trade Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for technical specs -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp trade & UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cmyk: {
+                            cyan: '#00AEEF',
+                            magenta: '#EC008C',
+                            yellow: '#FFF200',
+                            key: '#18181B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle press registration mark styling & scrollbars */
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        .cmyk-bar {
+            background: linear-gradient(90deg, #00AEEF 0%, #00AEEF 25%, #EC008C 25%, #EC008C 50%, #FACC15 50%, #FACC15 75%, #18181B 75%, #18181B 100%);
+        }
+        .pulse-urgent {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+        /* Hide scrollbar on horizontal filter pills while keeping scrollability */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Top CMYK Registration Accent Strip -->
+    <div class="h-1.5 w-full cmyk-bar"></div>
+
+    <!-- Header & Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3.5 gap-3">
+                
+                <!-- Brand Identity -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <!-- Custom SVG Registration Target + Press Roller Logo -->
+                        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center relative overflow-hidden shrink-0 shadow-sm">
+                            <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="16" cy="16" r="10" stroke="#00AEEF" stroke-width="2.2"/>
+                                <circle cx="16" cy="16" r="5" stroke="#EC008C" stroke-width="2.2"/>
+                                <line x1="16" y1="2" x2="16" y2="30" stroke="#FACC15" stroke-width="1.8"/>
+                                <line x1="2" y1="16" x2="30" y2="16" stroke="#FFFFFF" stroke-width="1.8"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl font-extrabold tracking-tight text-slate-900">PrintJobs <span class="text-[#0095D9]">PH</span></span>
+                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-300">TRADE PORTAL</span>
+                            </div>
+                            <p class="text-xs text-slate-500 font-medium">The Philippine Printing & Packaging Trade Portal</p>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Post CTA -->
+                    <button onclick="openPostModal()" class="md:hidden inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow-sm">
+                        <i class="fa-solid fa-plus text-[#00AEEF]"></i> Post Job
+                    </button>
+                </div>
+
+                <!-- Main Navigation Tabs -->
+                <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl overflow-x-auto no-scrollbar" aria-label="Primary Views">
+                    <button id="tab-regular" onclick="switchTab('regular')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-slate-900 shadow-xs">
+                        <span class="w-2 h-2 rounded-full bg-[#00AEEF]"></span>
+                        Regular Job Openings
+                        <span id="count-regular" class="ml-0.5 px-1.5 py-0.2 bg-slate-100 text-slate-700 rounded-md font-mono text-xs">6</span>
+                    </button>
+                    <button id="tab-reliever" onclick="switchTab('reliever')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:text-slate-900">
+                        <span class="w-2 h-2 rounded-full bg-[#EC008C] pulse-urgent"></span>
+                        Reliever / On-Call Board
+                        <span id="count-reliever" class="ml-0.5 px-1.5 py-0.2 bg-pink-100 text-[#EC008C] rounded-md font-mono text-xs">4</span>
+                    </button>
+                    <button id="tab-directory" onclick="switchTab('directory')" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-600 hover:text-slate-900">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        Verified Operator Directory
+                        <span id="count-directory" class="ml-0.5 px-1.5 py-0.2 bg-slate-200/70 text-slate-700 rounded-md font-mono text-xs">6</span>
+                    </button>
+                </nav>
+
+                <!-- Desktop Post CTA -->
+                <div class="hidden md:flex items-center gap-2">
+                    <button onclick="openPostModal()" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-plus text-[#00AEEF]"></i>
+                        <span>Post a Job / Need a Reliever</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & Multi-Criteria Filter Section -->
+    <section class="bg-slate-900 text-white border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300 mb-2.5">
+                        <span class="flex gap-1">
+                            <span class="w-2 h-2 rounded-full bg-[#00AEEF]"></span>
+                            <span class="w-2 h-2 rounded-full bg-[#EC008C]"></span>
+                            <span class="w-2 h-2 rounded-full bg-[#FFF200]"></span>
+                        </span>
+                        <span>Built for Pressmen, Pre-Press, Bindery & Plant Managers</span>
+                    </div>
+                    <h1 id="hero-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                        Find Pressroom & Packaging Jobs Across the Philippines
+                    </h1>
+                    <p id="hero-subtitle" class="text-slate-400 text-sm sm:text-base mt-1 max-w-2xl">
+                        Filter directly by press brand, production hub, or trade specialty—from Laguna Technopark packaging plants to Valenzuela and Davao commercial presses.
+                    </p>
+                </div>
+                <!-- Quick Live Stats -->
+                <div class="flex items-center gap-4 text-xs text-slate-300 bg-slate-800/70 border border-slate-700/80 px-4 py-2.5 rounded-xl shrink-0">
+                    <div>
+                        <span class="block text-slate-400">Active Shops</span>
+                        <span class="font-mono font-bold text-white text-sm">142 Verified</span>
+                    </div>
+                    <div class="h-7 w-px bg-slate-700"></div>
+                    <div>
+                        <span class="block text-slate-400">Reliever Fill Rate</span>
+                        <span class="font-mono font-bold text-[#00AEEF] text-sm">&lt; 4 hrs avg</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Multi-Criteria Filter Control Box -->
+            <div class="bg-white text-slate-900 p-3.5 sm:p-4 rounded-2xl shadow-lg border border-slate-200">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                    
+                    <!-- Search Input -->
+                    <div class="lg:col-span-4 relative">
+                        <label for="filter-search" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Keyword / Machine Model / Shop</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="e.g., Speedmaster XL 106, CTP, Color..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00AEEF] focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <!-- Machine Familiarity Filter -->
+                    <div class="lg:col-span-3">
+                        <label for="filter-machine" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Machine Familiarity</label>
+                        <div class="relative">
+                            <select id="filter-machine" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00AEEF] appearance-none cursor-pointer">
+                                <option value="All">All Machines</option>
+                                <option value="Heidelberg">Heidelberg (Speedmaster/GTO)</option>
+                                <option value="Komori">Komori (Lithrone)</option>
+                                <option value="Roland">Roland</option>
+                                <option value="Mimaki UV">Mimaki UV</option>
+                                <option value="Bobst Die-Cutter">Bobst Die-Cutter</option>
+                                <option value="Kodak/Screen CTP">Kodak/Screen CTP</option>
+                                <option value="HP Indigo">HP Indigo</option>
+                                <option value="Flexo CI Press">Flexo CI Press</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Production Region Filter -->
+                    <div class="lg:col-span-3">
+                        <label for="filter-region" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Production Region</label>
+                        <div class="relative">
+                            <select id="filter-region" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00AEEF] appearance-none cursor-pointer">
+                                <option value="All">All Regions</option>
+                                <option value="Laguna Technopark / Calabarzon">Laguna Technopark / Calabarzon</option>
+                                <option value="Valenzuela / Caloocan">Valenzuela / Caloocan</option>
+                                <option value="Quezon City / Pasig">Quezon City / Pasig</option>
+                                <option value="Las Piñas / Parañaque">Las Piñas / Parañaque</option>
+                                <option value="Cebu / Visayas">Cebu / Visayas</option>
+                                <option value="Davao / Mindanao">Davao / Mindanao</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Trade Specialty Filter -->
+                    <div class="lg:col-span-2">
+                        <label for="filter-trade" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Trade Specialty</label>
+                        <div class="relative">
+                            <select id="filter-trade" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#00AEEF] appearance-none cursor-pointer">
+                                <option value="All">All Trades</option>
+                                <option value="Offset Press Operator">Offset Press Operator</option>
+                                <option value="Flexo/Gravure Operator">Flexo/Gravure Operator</option>
+                                <option value="Digital / Large Format">Digital / Large Format</option>
+                                <option value="Pre-Press & CTP Technician">Pre-Press & CTP Technician</option>
+                                <option value="Bindery & Finishing">Bindery & Finishing</option>
+                                <option value="Press Mechanic / Maintenance">Press Mechanic / Maintenance</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Machine Pills Bar -->
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider shrink-0">Quick Machine Filter:</span>
+                    <button onclick="setQuickMachine('All')" data-pill="All" class="machine-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white transition shrink-0">All Machines</button>
+                    <button onclick="setQuickMachine('Heidelberg')" data-pill="Heidelberg" class="machine-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition shrink-0">Heidelberg</button>
+                    <button onclick="setQuickMachine('Komori')" data-pill="Komori" class="machine-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition shrink-0">Komori</button>
+                    <button onclick="setQuickMachine('Mimaki UV')" data-pill="Mimaki UV" class="machine-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition shrink-0">Mimaki UV</button>
+                    <button onclick="setQuickMachine('Bobst Die-Cutter')" data-pill="Bobst Die-Cutter" class="machine-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition shrink-0">Bobst Die-Cutter</button>
+                    <button onclick="setQuickMachine('Kodak/Screen CTP')" data-pill="Kodak/Screen CTP" class="machine-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition shrink-0">Kodak/Screen CTP</button>
+                    <button onclick="setQuickMachine('Flexo CI Press')" data-pill="Flexo CI Press" class="machine-pill px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition shrink-0">Flexo CI Press</button>
+                    <button onclick="resetFilters()" class="ml-auto text-xs font-semibold text-[#EC008C] hover:underline shrink-0">Reset Filters</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+        
+        <!-- Context Banner for Reliever Board (Visible only on Reliever Tab) -->
+        <div id="reliever-banner" class="hidden mb-6 bg-pink-50 border border-pink-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#EC008C] text-white flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-bolt text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Reliever & On-Call Shift Board (Rush Deadlines / Staff Absence)</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Daily-rate payouts (same-day GCash/Bank payout upon shift sign-off). Ideal for experienced operators on rest days or freelance technicians.</p>
+                </div>
+            </div>
+            <button onclick="openPostModal('reliever')" class="px-3.5 py-2 bg-[#EC008C] hover:bg-pink-700 text-white text-xs font-bold rounded-xl shrink-0 transition shadow-xs">
+                + Post Urgent Reliever Need
+            </button>
+        </div>
+
+        <!-- Results Count & Active Filter Summary -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <p class="text-sm font-medium text-slate-600">
+                Showing <span id="results-count" class="font-bold text-slate-900">0</span> <span id="results-label">active job listings</span>
+            </p>
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[#00AEEF]"></i> Verified Trade Employers</span>
+                <span>•</span>
+                <span>Rates in PHP (₱)</span>
+            </div>
+        </div>
+
+        <!-- Dynamic Content Grid (Jobs / Relievers / Operators) -->
+        <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated via JavaScript -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden bg-white border border-slate-200 rounded-2xl p-12 text-center max-w-lg mx-auto my-6">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-print"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">No matching listings found</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-5">Try clearing your machine or production region filter to view more printing trade opportunities.</p>
+            <button onclick="resetFilters()" class="px-4 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-800 transition">
+                Clear All Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800">PrintJobs PH</span>
+                <span>•</span>
+                <span>Serving Philippine Commercial Offset, Packaging, Flexo & Digital Print Shops</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>TESDA Printing & Graphic Arts Aligned</span>
+                <span>•</span>
+                <span>Metro Manila • Calabarzon • VisMin</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: Job / Reliever Details & Quick Apply -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div class="h-1.5 w-full cmyk-bar"></div>
+            <div class="p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <div id="modal-badges" class="flex flex-wrap items-center gap-2 mb-2"></div>
+                        <h2 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h2>
+                        <p id="modal-company" class="text-sm font-semibold text-slate-600 mt-0.5"></p>
+                    </div>
+                    <button onclick="closeModal('detail-modal')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Key Specs Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-5 p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 text-xs">
+                    <div>
+                        <span class="text-slate-400 block font-medium">Compensation / Rate</span>
+                        <span id="modal-pay" class="font-mono font-bold text-slate-900 text-sm mt-0.5 block"></span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block font-medium">Production Location</span>
+                        <span id="modal-location" class="font-semibold text-slate-800 mt-0.5 block"></span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <span class="text-slate-400 block font-medium">Shift & Schedule</span>
+                        <span id="modal-shift" class="font-semibold text-slate-800 mt-0.5 block"></span>
+                    </div>
+                </div>
+
+                <!-- Machine & Technical Requirements -->
+                <div class="space-y-4 text-sm text-slate-700">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Press & Equipment Specifications</h4>
+                        <div id="modal-machines" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Job Scope & Pressroom Requirements</h4>
+                        <p id="modal-description" class="leading-relaxed text-slate-600"></p>
+                    </div>
+                    <div id="modal-perks-box" class="bg-cyan-50/60 border border-cyan-200/80 rounded-xl p-3">
+                        <h4 class="text-xs font-bold text-[#0082B3] mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> Shop Benefits & Trade Notes</h4>
+                        <p id="modal-perks" class="text-xs text-slate-700"></p>
+                    </div>
+                </div>
+
+                <!-- Quick Trade Application Form -->
+                <form id="apply-form" onsubmit="submitApplication(event)" class="mt-6 pt-5 border-t border-slate-200">
+                    <h4 class="text-sm font-bold text-slate-900 mb-3">Quick Trade Application (Direct to Production Head)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                            <input type="text" required placeholder="e.g., Danilo Reyes" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00AEEF]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Mobile Number (SMS / Viber)</label>
+                            <input type="tel" required placeholder="e.g., 0917 555 0192" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00AEEF]">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Years on This Machine / Relevant Press Experience</label>
+                        <input type="text" required placeholder="e.g., 6 yrs running Heidelberg SM 74 & XL 106 (4-color + aqueous)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#00AEEF]">
+                    </div>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" onclick="closeModal('detail-modal')" class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition shadow-sm flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane text-[#00AEEF]"></i> Send Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Operator Profile Contact Modal -->
+    <div id="operator-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div class="h-1.5 w-full cmyk-bar"></div>
+            <div class="p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="op-modal-avatar" class="w-12 h-12 rounded-xl bg-slate-900 text-white font-bold flex items-center justify-center text-lg"></div>
+                        <div>
+                            <h3 id="op-modal-name" class="text-lg font-extrabold text-slate-900"></h3>
+                            <p id="op-modal-role" class="text-xs font-semibold text-slate-600"></p>
+                        </div>
+                    </div>
+                    <button onclick="closeModal('operator-modal')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="op-modal-body" class="mt-4 space-y-3 text-sm text-slate-600"></div>
+                <form onsubmit="submitOperatorInvite(event)" class="mt-5 pt-4 border-t border-slate-200 space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Invite Operator for Shift / Trade Test</h4>
+                    <input type="text" required placeholder="Your Printing Shop / Company Name" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                    <input type="text" required placeholder="Shift Date or Interview Schedule (e.g., Tomorrow 7AM Reliever)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                    <button type="submit" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl transition">
+                        Send SMS & Portal Dispatch
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Post a Job / Need a Reliever -->
+    <div id="post-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div class="h-1.5 w-full cmyk-bar"></div>
+            <div class="p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Post a Printing Trade Listing</h2>
+                        <p class="text-xs text-slate-500">Publish immediately to Regular Openings or the Urgent Reliever Board</p>
+                    </div>
+                    <button onclick="closeModal('post-modal')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form id="post-job-form" onsubmit="handleCreateListing(event)" class="space-y-3.5 text-sm">
+                    <!-- Listing Type Toggle -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Listing Category</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listingType" value="regular" checked onchange="togglePostTypeFields()" class="peer sr-only">
+                                <div class="p-3 rounded-xl border border-slate-300 peer-checked:border-[#00AEEF] peer-checked:bg-cyan-50/50 transition text-center">
+                                    <span class="block font-bold text-slate-900 text-xs sm:text-sm">Regular Job Opening</span>
+                                    <span class="block text-[11px] text-slate-500">Full-time / Monthly rate</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="listingType" value="reliever" onchange="togglePostTypeFields()" class="peer sr-only">
+                                <div class="p-3 rounded-xl border border-slate-300 peer-checked:border-[#EC008C] peer-checked:bg-pink-50/50 transition text-center">
+                                    <span class="block font-bold text-[#EC008C] text-xs sm:text-sm"><i class="fa-solid fa-bolt mr-1"></i>Reliever / On-Call</span>
+                                    <span class="block text-[11px] text-slate-500">Urgent shift / Daily rate</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Role / Press Position *</label>
+                            <input type="text" id="post-title" required placeholder="e.g., Heidelberg SM 74 4-Color Operator" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Print Shop / Company Name *</label>
+                            <input type="text" id="post-company" required placeholder="e.g., PrimePack Print Corp." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Machine Brand *</label>
+                            <select id="post-machine" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                                <option value="Heidelberg">Heidelberg (Speedmaster/GTO)</option>
+                                <option value="Komori">Komori (Lithrone)</option>
+                                <option value="Roland">Roland</option>
+                                <option value="Mimaki UV">Mimaki UV</option>
+                                <option value="Bobst Die-Cutter">Bobst Die-Cutter</option>
+                                <option value="Kodak/Screen CTP">Kodak/Screen CTP</option>
+                                <option value="HP Indigo">HP Indigo</option>
+                                <option value="Flexo CI Press">Flexo CI Press</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Specific Machine Model Tag *</label>
+                            <input type="text" id="post-machine-tag" required placeholder="e.g., Heidelberg Speedmaster CD 102" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Production Region *</label>
+                            <select id="post-region" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                                <option value="Laguna Technopark / Calabarzon">Laguna Technopark / Calabarzon</option>
+                                <option value="Valenzuela / Caloocan">Valenzuela / Caloocan</option>
+                                <option value="Quezon City / Pasig">Quezon City / Pasig</option>
+                                <option value="Las Piñas / Parañaque">Las Piñas / Parañaque</option>
+                                <option value="Cebu / Visayas">Cebu / Visayas</option>
+                                <option value="Davao / Mindanao">Davao / Mindanao</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Trade Specialty *</label>
+                            <select id="post-trade" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                                <option value="Offset Press Operator">Offset Press Operator</option>
+                                <option value="Flexo/Gravure Operator">Flexo/Gravure Operator</option>
+                                <option value="Digital / Large Format">Digital / Large Format</option>
+                                <option value="Pre-Press & CTP Technician">Pre-Press & CTP Technician</option>
+                                <option value="Bindery & Finishing">Bindery & Finishing</option>
+                                <option value="Press Mechanic / Maintenance">Press Mechanic / Maintenance</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Pay Rate (PHP) *</label>
+                            <input type="text" id="post-pay" required placeholder="e.g., ₱26,000 - ₱32,000 / mo or ₱1,450 / day" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div>
+                            <label id="post-urgency-label" class="block text-xs font-semibold text-slate-700 mb-1">Shift Schedule *</label>
+                            <input type="text" id="post-shift" required placeholder="e.g., Day Shift (7:00 AM - 4:00 PM)" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                    </div>
+
+                    <div id="urgency-input-wrapper" class="hidden">
+                        <label class="block text-xs font-semibold text-[#EC008C] mb-1">Urgency Callout Banner *</label>
+                        <input type="text" id="post-urgency" placeholder="e.g., URGENT: Starts Tomorrow 7:00 AM (3-Day Rush)" class="w-full px-3 py-2 bg-pink-50 border border-pink-300 rounded-xl text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Job Details & Substrates *</label>
+                        <textarea id="post-desc" rows="2" required placeholder="Describe paper/board stocks (e.g., C2S, folded carton, BOPP), ink systems, and experience needed..." class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal('post-modal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl shadow-sm">
+                            Publish Listing Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 max-w-sm">
+            <div class="w-7 h-7 rounded-lg bg-[#00AEEF]/20 text-[#00AEEF] flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <p id="toast-message" class="text-xs sm:text-sm font-medium"></p>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. REALISTIC PHILIPPINE PRINTING DATASET
+        // ==========================================
+        let jobListings = [
+            // REGULAR OPENINGS
+            {
+                id: 'job-1',
+                type: 'regular',
+                title: 'Senior Heidelberg Speedmaster XL 106 Operator',
+                company: 'Calabarzon Packaging & Folding Cartons Inc.',
+                verified: true,
+                city: 'Biñan, Laguna (Laguna Technopark)',
+                region: 'Laguna Technopark / Calabarzon',
+                machineCategory: 'Heidelberg',
+                machineTags: ['Heidelberg Speedmaster XL 106', 'Prinect Inpress Control', '6-Color + Aqueous Coater'],
+                trade: 'Offset Press Operator',
+                pay: '₱34,000 – ₱42,000 / mo',
+                shift: 'Shifting (12-hr w/ OT & Night Diff)',
+                postedAgo: '2 hours ago',
+                description: 'Lead 1st pressman needed for high-speed pharmaceutical and FMCG folding boxboard (FBB/C1S) production. Must be proficient in Prinect spectrophotometer calibration, feeder/delivery air presets, and rapid 10-minute plate makeready.',
+                perks: 'Free shuttle from Calamba & Alabang, HMO on Day 1, rice subsidy, and quarterly productivity bonus.'
+            },
+            {
+                id: 'job-2',
+                type: 'regular',
+                title: 'CTP & Pre-Press Color Separation Specialist',
+                company: 'Meridian Commercial Press & Publishing',
+                verified: true,
+                city: 'Cubao, Quezon City',
+                region: 'Quezon City / Pasig',
+                machineCategory: 'Kodak/Screen CTP',
+                machineTags: ['Kodak Trendsetter Q800', 'Prinergy Workflow', 'Epson SureColor Proofing'],
+                trade: 'Pre-Press & CTP Technician',
+                pay: '₱25,000 – ₱30,000 / mo',
+                shift: 'Day Shift (8:30 AM – 5:30 PM)',
+                postedAgo: '5 hours ago',
+                description: 'Handle imposition trapping, ICC profile color proofing, thermal plate imaging, and processor chemical maintenance for magazine, textbook, and annual report runs.',
+                perks: 'Complete government benefits, paid overtime, and annual technical training.'
+            },
+            {
+                id: 'job-3',
+                type: 'regular',
+                title: 'Mimaki UV Flatbed & Large Format Operator',
+                company: 'Mindanao Signcraft & Retail Displays',
+                verified: true,
+                city: 'Buhangin, Davao City',
+                region: 'Davao / Mindanao',
+                machineCategory: 'Mimaki UV',
+                machineTags: ['Mimaki JFX200-2513 EX', 'RasterLink7 RIP', 'Roland TrueVIS VG3'],
+                trade: 'Digital / Large Format',
+                pay: '₱21,000 – ₱26,000 / mo',
+                shift: 'Day Shift (8:00 AM – 5:00 PM)',
+                postedAgo: '1 day ago',
+                description: 'Operate UV-LED flatbed and eco-solvent roll-to-roll printers on sintra board, acrylic, polycarbonate, and backlit tarpaulin for mall merchandising and retail signages.',
+                perks: '13th-month pay, safety PPE allowance, and commission on rush retail rollouts.'
+            },
+            {
+                id: 'job-4',
+                type: 'regular',
+                title: 'Bobst Autoplaten Die-Cutter Operator',
+                company: 'Southridge Corrugated & Carton Works',
+                verified: true,
+                city: 'Carmona, Cavite',
+                region: 'Laguna Technopark / Calabarzon',
+                machineCategory: 'Bobst Die-Cutter',
+                machineTags: ['Bobst Novacut 106 ER', 'Blanking & Stripping Unit'],
+                trade: 'Bindery & Finishing',
+                pay: '₱28,000 – ₱33,000 / mo',
+                shift: 'Day / Night Rotation',
+                postedAgo: '1 day ago',
+                description: 'Set up male/female stripping dies, nicking rules, and creasing matrices for high-volume food packaging boxes with zero-defect blanking accuracy.',
+                perks: 'Meal allowance, HMO with 1 dependent, and service incentive leaves.'
+            },
+            {
+                id: 'job-5',
+                type: 'regular',
+                title: 'Flexo CI Press Operator - Food Packaging',
+                company: 'FlexiPack Converting Solutions Corp.',
+                verified: true,
+                city: 'Ugong, Pasig City',
+                region: 'Quezon City / Pasig',
+                machineCategory: 'Flexo CI Press',
+                machineTags: ['8-Color CI Flexo Press', 'Anilox & Doctor Blade Setup', 'BOPP / PET Film'],
+                trade: 'Flexo/Gravure Operator',
+                pay: '₱30,000 – ₱38,000 / mo',
+                shift: '12-hr Shifting Schedule',
+                postedAgo: '2 days ago',
+                description: 'Operate 8-color central impression flexographic press printing on BOPP, PE, and laminated snack pouches. Experienced in viscosity control, sleeve mounting, and tension calibration.',
+                perks: 'Hazard & meal allowance, HMO, and guaranteed 13th/14th month bonus.'
+            },
+            {
+                id: 'job-6',
+                type: 'regular',
+                title: 'HP Indigo Digital Press & Variable Data Operator',
+                company: 'Cebu SecurePrint & Labels Inc.',
+                verified: true,
+                city: 'Mandaue City, Cebu',
+                region: 'Cebu / Visayas',
+                machineCategory: 'HP Indigo',
+                machineTags: ['HP Indigo 6K Digital Press', 'ABG Digicon Finishing'],
+                trade: 'Digital / Large Format',
+                pay: '₱24,000 – ₱29,000 / mo',
+                shift: 'Day Shift (8:00 AM – 5:00 PM)',
+                postedAgo: '3 days ago',
+                description: 'Manage short-run roll-to-roll pressure-sensitive labels, security serialization, and electro-ink calibration for craft beverage and cosmetic clients across Visayas.',
+                perks: 'HP Level 1/2 operator certification sponsorship and HMO coverage.'
+            },
+
+            // RELIEVER / ON-CALL BOARD
+            {
+                id: 'rel-1',
+                type: 'reliever',
+                title: 'Urgent Reliever: Komori Lithrone 4-Color Operator (3-Day Shift)',
+                company: 'NorthGate Commercial Printing Corp.',
+                verified: true,
+                city: 'Paso de Blas, Valenzuela City',
+                region: 'Valenzuela / Caloocan',
+                machineCategory: 'Komori',
+                machineTags: ['Komori Lithrone G40 (4-Color)', 'PQC Console'],
+                trade: 'Offset Press Operator',
+                pay: '₱1,650 / day + OT',
+                shift: '7:00 AM – 7:00 PM (3 Days)',
+                urgencyBadge: 'URGENT: Starts Tomorrow 7:00 AM',
+                postedAgo: '28 mins ago',
+                description: 'Regular 1st operator on medical leave. Need seasoned Komori Lithrone G40 pressman to run 45,000 sheets of C2S 120gsm brochure covers. Feeder helper and ink mix already prepped.',
+                perks: 'Same-day cash or GCash payout at end of every shift + free lunch & merienda.'
+            },
+            {
+                id: 'rel-2',
+                type: 'reliever',
+                title: 'On-Call Heidelberg GTO 52 2-Color Numbering & Perf Operator',
+                company: 'Atlas Business Forms & Receipts',
+                verified: true,
+                city: 'BF Homes / Alabang-Zapote, Las Piñas',
+                region: 'Las Piñas / Parañaque',
+                machineCategory: 'Heidelberg',
+                machineTags: ['Heidelberg GTO 52-2', 'Rotary Numbering Box'],
+                trade: 'Offset Press Operator',
+                pay: '₱1,350 / day',
+                shift: '8:00 AM – 5:00 PM (2 Days)',
+                urgencyBadge: 'URGENT: Rush BIR Receipt Quota',
+                postedAgo: '1 hour ago',
+                description: 'Looking for a fast, clean GTO 52 operator familiar with carbonless (NCR) paper feeding and rotary numbering cam adjustments for an urgent BIR official receipt batch.',
+                perks: 'Daily payout upon shift completion + ₱200 transpo allowance.'
+            },
+            {
+                id: 'rel-3',
+                type: 'reliever',
+                title: 'Weekend Reliever: Roland 700 5-Color Packaging Operator',
+                company: 'Sta. Rosa Prime Carton & Print',
+                verified: true,
+                city: 'Sta. Rosa, Laguna',
+                region: 'Laguna Technopark / Calabarzon',
+                machineCategory: 'Roland',
+                machineTags: ['Manroland Roland 700', 'RCI Color Control'],
+                trade: 'Offset Press Operator',
+                pay: '₱1,800 / day + Night Diff',
+                shift: 'Sat–Sun (6:00 AM – 6:00 PM)',
+                urgencyBadge: 'WEEKEND RUSH: Export Packaging',
+                postedAgo: '3 hours ago',
+                description: 'Weekend rush coverage for export electronics packaging boxes on 350gsm clay-coated board. Must know dampening alcohol balance and ink density targets.',
+                perks: 'Free shuttle from Balibago Complex + instant bank transfer after Sunday shift.'
+            },
+            {
+                id: 'rel-4',
+                type: 'reliever',
+                title: 'Emergency Press Mechanic: Heidelberg Feeder & Vacuum Pump Repair',
+                company: 'Grace Park Print & Bindery House',
+                verified: true,
+                city: 'Grace Park, Caloocan City',
+                region: 'Valenzuela / Caloocan',
+                machineCategory: 'Heidelberg',
+                machineTags: ['Heidelberg SM 74', 'Becker Vacuum Pump'],
+                trade: 'Press Mechanic / Maintenance',
+                pay: '₱2,500 / visit + Parts',
+                shift: 'Immediate On-Site Diagnostic',
+                urgencyBadge: 'CRITICAL: Machine Down',
+                postedAgo: '45 mins ago',
+                description: 'Double-sheet sensor fault and low suction pressure on SM 74 feeder head during active run. Need experienced Heidelberg mechanical/electrical troubleshooter ASAP.',
+                perks: 'Immediate diagnostic fee paid on-site regardless of parts lead time.'
+            }
+        ];
+
+        // VERIFIED OPERATOR DIRECTORY DATA
+        const verifiedOperators = [
+            {
+                id: 'op-1',
+                name: 'Roberto "Bert" Magbanua',
+                initials: 'RM',
+                role: 'Master Offset Pressman (1st Operator)',
+                trade: 'Offset Press Operator',
+                experience: '14 Years Experience',
+                region: 'Laguna Technopark / Calabarzon',
+                city: 'Cabuyao, Laguna',
+                machineCategory: 'Heidelberg',
+                machines: ['Heidelberg Speedmaster XL 106', 'Heidelberg CD 102', 'Heidelberg SM 74'],
+                certifications: ['TESDA Offset Press NC III', 'Fogra Color Standard Trained'],
+                availability: 'Available for Reliever Shifts',
+                statusColor: 'pink',
+                dailyRate: '₱1,700 / day (Reliever)',
+                bio: 'Former head pressman at a pharmaceutical carton plant in Laguna Technopark. Specializes in 6-color UV/Aqueous coating, tight registration on 300-400gsm boards, and zero-hickey press maintenance.'
+            },
+            {
+                id: 'op-2',
+                name: 'Maricel Villanueva',
+                initials: 'MV',
+                role: 'Senior Pre-Press & CTP Lead Technician',
+                trade: 'Pre-Press & CTP Technician',
+                experience: '9 Years Experience',
+                region: 'Quezon City / Pasig',
+                city: 'Marikina / Pasig Border',
+                machineCategory: 'Kodak/Screen CTP',
+                machines: ['Kodak Trendsetter', 'Screen PlateRite 8600', 'Esko Automation Engine'],
+                certifications: ['G7 Color Management Specialist', 'Adobe Certified Pre-Press'],
+                availability: 'Open to Full-Time',
+                statusColor: 'cyan',
+                dailyRate: '₱28,000+ / mo expected',
+                bio: 'Expert in packaging step-and-repeat imposition, flexo/offset dot-gain curve calibration, and thermal CTP laser alignment.'
+            },
+            {
+                id: 'op-3',
+                name: 'Jayson D. Pangilinan',
+                initials: 'JP',
+                role: 'Komori Lithrone & Roland Press Operator',
+                trade: 'Offset Press Operator',
+                experience: '11 Years Experience',
+                region: 'Valenzuela / Caloocan',
+                city: 'Malinta, Valenzuela City',
+                machineCategory: 'Komori',
+                machines: ['Komori Lithrone G40', 'Komori Spica 29', 'Roland 700'],
+                certifications: ['TESDA Offset Press NC II', 'Verified Trade Test Passed'],
+                availability: 'Available for Reliever Shifts',
+                statusColor: 'pink',
+                dailyRate: '₱1,550 / day (Reliever)',
+                bio: 'Available on Wednesdays, Thursdays, and Sundays for urgent reliever shifts across Valenzuela, Caloocan, and Quezon City commercial presses.'
+            },
+            {
+                id: 'op-4',
+                name: 'Engr. Ferdinand Soriano',
+                initials: 'FS',
+                role: 'Electro-Mechanical Press Technician',
+                trade: 'Press Mechanic / Maintenance',
+                experience: '18 Years Experience',
+                region: 'Las Piñas / Parañaque',
+                city: 'Parañaque City (NCR-Wide Travel)',
+                machineCategory: 'Heidelberg',
+                machines: ['Heidelberg SM/CD/GTO', 'Komori Lithrone', 'Polar 115 Guillotine'],
+                certifications: ['Registered Mechanical Engineer', 'OEM Press Service Certified'],
+                availability: 'Available for On-Call Service',
+                statusColor: 'amber',
+                dailyRate: '₱2,500 / diagnostic call',
+                bio: 'Troubleshooting gripper bar timing, cylinder bearer pressure, pneumatic feeders, and Polar paper cutter hydraulic/optical safety systems.'
+            },
+            {
+                id: 'op-5',
+                name: 'Arnel C. Lumabas',
+                initials: 'AL',
+                role: 'Large Format & Mimaki UV Production Specialist',
+                trade: 'Digital / Large Format',
+                experience: '7 Years Experience',
+                region: 'Davao / Mindanao',
+                city: 'Lanang, Davao City',
+                machineCategory: 'Mimaki UV',
+                machines: ['Mimaki JFX200 UV Flatbed', 'Mimaki CJV300', 'Roland TrueVIS'],
+                certifications: ['Onyx & RasterLink RIP Certified'],
+                availability: 'Open to Full-Time',
+                statusColor: 'cyan',
+                dailyRate: '₱23,000+ / mo expected',
+                bio: 'Experienced in white-ink multi-layer printing on acrylic, wood, metal signage, and fleet vehicle wrap color matching.'
+            },
+            {
+                id: 'op-6',
+                name: 'Rodelio M. Castro',
+                initials: 'RC',
+                role: 'Bobst Die-Cutting & Folder-Gluer Lead',
+                trade: 'Bindery & Finishing',
+                experience: '12 Years Experience',
+                region: 'Laguna Technopark / Calabarzon',
+                city: 'Silang / Carmona, Cavite',
+                machineCategory: 'Bobst Die-Cutter',
+                machines: ['Bobst Novacut 106', 'Bobst Expertfold', 'Heidelberg Cylinder'],
+                certifications: ['TESDA Bindery & Finishing NC II'],
+                availability: 'Available for Reliever Shifts',
+                statusColor: 'pink',
+                dailyRate: '₱1,500 / day (Reliever)',
+                bio: 'Fast makeready on autoplaten die-cutters and high-speed crash-lock bottom folder-gluers for food & cosmetic boxes.'
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let currentTab = 'regular'; // 'regular' | 'reliever' | 'directory'
+        let activeJobModalItem = null;
+
+        // ==========================================
+        // 3. NAVIGATION & TAB SWITCHING
+        // ==========================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+
+            // Update Tab Button Styling
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+            activeBtn.classList.remove('text-slate-600');
+
+            // Update Hero Text & Reliever Banner Context
+            const heroTitle = document.getElementById('hero-title');
+            const heroSubtitle = document.getElementById('hero-subtitle');
+            const relieverBanner = document.getElementById('reliever-banner');
+
+            if (tabName === 'regular') {
+                heroTitle.textContent = 'Find Pressroom & Packaging Jobs Across the Philippines';
+                heroSubtitle.textContent = 'Filter directly by press brand, production hub, or trade specialty—from Laguna Technopark packaging plants to Valenzuela and Davao commercial presses.';
+                relieverBanner.classList.add('hidden');
+            } else if (tabName === 'reliever') {
+                heroTitle.textContent = 'Urgent Reliever & On-Call Press Operator Board';
+                heroSubtitle.textContent = 'Immediate shift coverage for rush deadlines, machine breakdowns, and operator absences—with verified daily rates.';
+                relieverBanner.classList.remove('hidden');
+            } else if (tabName === 'directory') {
+                heroTitle.textContent = 'Verified Philippine Printing & Packaging Talent Directory';
+                heroSubtitle.textContent = 'Browse trade-tested pressmen, CTP technicians, and mechanics by machine certification and availability.';
+                relieverBanner.classList.add('hidden');
+            }
+
+            applyFilters();
+        }
+
+        // ==========================================
+        // 4. FILTERING & RENDERING ENGINE
+        // ==========================================
+        function setQuickMachine(machineVal) {
+            document.getElementById('filter-machine').value = machineVal;
+            document.querySelectorAll('.machine-pill').forEach(pill => {
+                if (pill.dataset.pill === machineVal) {
+                    pill.classList.remove('bg-slate-100', 'text-slate-700');
+                    pill.classList.add('bg-slate-900', 'text-white');
+                } else {
+                    pill.classList.add('bg-slate-100', 'text-slate-700');
+                    pill.classList.remove('bg-slate-900', 'text-white');
+                }
+            });
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-machine').value = 'All';
+            document.getElementById('filter-region').value = 'All';
+            document.getElementById('filter-trade').value = 'All';
+            setQuickMachine('All');
+        }
+
+        function updateBadgeCounts() {
+            const regCount = jobListings.filter(j => j.type === 'regular').length;
+            const relCount = jobListings.filter(j => j.type === 'reliever').length;
+            document.getElementById('count-regular').textContent = regCount;
+            document.getElementById('count-reliever').textContent = relCount;
+            document.getElementById('count-directory').textContent = verifiedOperators.length;
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('filter-search').value.toLowerCase().trim();
+            const machine = document.getElementById('filter-machine').value;
+            const region = document.getElementById('filter-region').value;
+            const trade = document.getElementById('filter-trade').value;
+
+            // Sync quick pill visual state with dropdown
+            document.querySelectorAll('.machine-pill').forEach(pill => {
+                if (pill.dataset.pill === machine) {
+                    pill.classList.remove('bg-slate-100', 'text-slate-700');
+                    pill.classList.add('bg-slate-900', 'text-white');
+                } else {
+                    pill.classList.add('bg-slate-100', 'text-slate-700');
+                    pill.classList.remove('bg-slate-900', 'text-white');
+                }
+            });
+
+            const grid = document.getElementById('cards-grid');
+            const emptyState = document.getElementById('empty-state');
+            const resultsCount = document.getElementById('results-count');
+            const resultsLabel = document.getElementById('results-label');
+
+            grid.innerHTML = '';
+
+            if (currentTab === 'regular' || currentTab === 'reliever') {
+                const filtered = jobListings.filter(job => {
+                    if (job.type !== currentTab) return false;
+                    if (machine !== 'All' && job.machineCategory !== machine) return false;
+                    if (region !== 'All' && job.region !== region) return false;
+                    if (trade !== 'All' && job.trade !== trade) return false;
+                    if (search) {
+                        const haystack = `${job.title} ${job.company} ${job.city} ${job.machineTags.join(' ')} ${job.description}`.toLowerCase();
+                        if (!haystack.includes(search)) return false;
+                    }
+                    return true;
+                });
+
+                resultsCount.textContent = filtered.length;
+                resultsLabel.textContent = currentTab === 'regular' ? 'regular printing job openings' : 'urgent reliever / on-call shifts';
+
+                if (filtered.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    filtered.forEach(job => {
+                        grid.insertAdjacentHTML('beforeend', renderJobCard(job));
+                    });
+                }
+            } else {
+                // Directory View
+                const filteredOps = verifiedOperators.filter(op => {
+                    if (machine !== 'All' && op.machineCategory !== machine) return false;
+                    if (region !== 'All' && op.region !== region) return false;
+                    if (trade !== 'All' && op.trade !== trade) return false;
+                    if (search) {
+                        const haystack = `${op.name} ${op.role} ${op.city} ${op.machines.join(' ')} ${op.certifications.join(' ')} ${op.bio}`.toLowerCase();
+                        if (!haystack.includes(search)) return false;
+                    }
+                    return true;
+                });
+
+                resultsCount.textContent = filteredOps.length;
+                resultsLabel.textContent = 'verified trade operators & technicians';
+
+                if (filteredOps.length === 0) {
+                    emptyState.classList.remove('hidden');
+                } else {
+                    emptyState.classList.add('hidden');
+                    filteredOps.forEach(op => {
+                        grid.insertAdjacentHTML('beforeend', renderOperatorCard(op));
+                    });
+                }
+            }
+        }
+
+        function renderJobCard(job) {
+            const isReliever = job.type === 'reliever';
+            const topAccent = isReliever ? 'border-t-4 border-t-[#EC008C]' : 'border-t-4 border-t-[#00AEEF]';
+            
+            const urgencyHtml = isReliever && job.urgencyBadge
+                ? `<div class="mb-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pink-50 border border-pink-200 text-[#EC008C] text-[11px] font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#EC008C] pulse-urgent"></span>
+                        ${job.urgencyBadge}
+                   </div>`
+                : `<div class="mb-2.5 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                        <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${job.trade}</span>
+                        <span>${job.postedAgo}</span>
+                   </div>`;
+
+            const machineBadges = job.machineTags.map(tag => 
+                `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-100 text-slate-800 border border-slate-200/90">${tag}</span>`
+            ).join('');
+
+            return `
+                <article class="bg-white rounded-2xl border border-slate-200 ${topAccent} p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        ${urgencyHtml}
+                        
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                            ${job.title}
+                        </h3>
+                        
+                        <div class="flex items-center gap-1.5 mt-1 text-xs font-semibold text-slate-600">
+                            <span>${job.company}</span>
+                            ${job.verified ? '<i class="fa-solid fa-circle-check text-[#00AEEF]" title="Verified Philippine Print Shop"></i>' : ''}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 mt-3">
+                            <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70">
+                                <i class="fa-solid fa-location-dot text-slate-400"></i> ${job.city}
+                            </span>
+                        </div>
+
+                        <!-- Machine Tags -->
+                        <div class="mt-3.5">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Machine Familiarity</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${machineBadges}
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-500 mt-3 line-clamp-2 leading-relaxed">
+                            ${job.description}
+                        </p>
+                    </div>
+
+                    <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase text-slate-400">${isReliever ? 'Reliever Rate' : 'Salary Range'}</span>
+                            <span class="font-mono font-bold text-sm ${isReliever ? 'text-[#EC008C]' : 'text-slate-900'}">${job.pay}</span>
+                        </div>
+                        <button onclick="openJobDetail('${job.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${isReliever ? 'bg-[#EC008C] hover:bg-pink-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'}">
+                            View Details & Apply
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderOperatorCard(op) {
+            const statusClasses = op.statusColor === 'pink'
+                ? 'bg-pink-50 text-[#EC008C] border-pink-200'
+                : op.statusColor === 'amber'
+                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                : 'bg-cyan-50 text-[#0082B3] border-cyan-200';
+
+            const machineBadges = op.machines.map(m =>
+                `<span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-medium bg-slate-100 text-slate-800 border border-slate-200">${m}</span>`
+            ).join('');
+
+            const certBadges = op.certifications.map(c =>
+                `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                    <i class="fa-solid fa-award text-emerald-600"></i> ${c}
+                </span>`
+            ).join('');
+
+            return `
+                <article class="bg-white rounded-2xl border border-slate-200 border-t-4 border-t-amber-400 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                    ${op.initials}
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-extrabold text-slate-900 leading-tight">${op.name}</h3>
+                                    <p class="text-xs font-semibold text-slate-600 mt-0.5">${op.role}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusClasses}">
+                                ${op.availability}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">
+                                ${op.experience}
+                            </span>
+                        </div>
+
+                        <div class="text-xs text-slate-500 mb-3 flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-dot text-slate-400"></i>
+                            <span>${op.city} (${op.region})</span>
+                        </div>
+
+                        <div class="mb-2.5">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Certified Press / Equipment</span>
+                            <div class="flex flex-wrap gap-1.5">${machineBadges}</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Trade Credentials</span>
+                            <div class="flex flex-wrap gap-1.5">${certBadges}</div>
+                        </div>
+
+                        <p class="text-xs text-slate-600 leading-relaxed line-clamp-2">${op.bio}</p>
+                    </div>
+
+                    <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase text-slate-400">Rate / Preference</span>
+                            <span class="font-mono font-bold text-xs text-slate-900">${op.dailyRate}</span>
+                        </div>
+                        <button onclick="openOperatorModal('${op.id}')" class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition cursor-pointer">
+                            Book Shift / Contact
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        // ==========================================
+        // 5. MODALS & INTERACTIVE ACTIONS
+        // ==========================================
+        function openJobDetail(jobId) {
+            const job = jobListings.find(j => j.id === jobId);
+            if (!job) return;
+            activeJobModalItem = job;
+
+            const isReliever = job.type === 'reliever';
+            document.getElementById('modal-badges').innerHTML = `
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${isReliever ? 'bg-pink-100 text-[#EC008C]' : 'bg-cyan-100 text-[#0082B3]'}">
+                    ${isReliever ? 'RELIEVER / ON-CALL SHIFT' : 'REGULAR POSITION'}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${job.trade}</span>
+                ${job.urgencyBadge ? `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[#EC008C] text-white">${job.urgencyBadge}</span>` : ''}
+            `;
+
+            document.getElementById('modal-title').textContent = job.title;
+            document.getElementById('modal-company').innerHTML = `${job.company} <i class="fa-solid fa-circle-check text-[#00AEEF] ml-1"></i>`;
+            document.getElementById('modal-pay').textContent = job.pay;
+            document.getElementById('modal-location').textContent = job.city;
+            document.getElementById('modal-shift').textContent = job.shift;
+            document.getElementById('modal-description').textContent = job.description;
+            document.getElementById('modal-perks').textContent = job.perks;
+
+            document.getElementById('modal-machines').innerHTML = job.machineTags.map(m =>
+                `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-100 text-slate-800 border border-slate-300">${m}</span>`
+            ).join('');
+
+            document.getElementById('apply-form').reset();
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function openOperatorModal(opId) {
+            const op = verifiedOperators.find(o => o.id === opId);
+            if (!op) return;
+
+            document.getElementById('op-modal-avatar').textContent = op.initials;
+            document.getElementById('op-modal-name').textContent = op.name;
+            document.getElementById('op-modal-role').textContent = `${op.role} • ${op.experience}`;
+            document.getElementById('op-modal-body').innerHTML = `
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+                    <div><strong class="text-slate-800">Preferred Area:</strong> ${op.city} (${op.region})</div>
+                    <div><strong class="text-slate-800">Machines:</strong> ${op.machines.join(', ')}</div>
+                    <div><strong class="text-slate-800">Credentials:</strong> ${op.certifications.join(' • ')}</div>
+                    <div><strong class="text-slate-800">Status:</strong> <span class="font-bold text-[#EC008C]">${op.availability}</span> (${op.dailyRate})</div>
+                </div>
+                <p class="text-xs leading-relaxed text-slate-600">${op.bio}</p>
+            `;
+            document.getElementById('operator-modal').classList.remove('hidden');
+        }
+
+        function openPostModal(defaultType = 'regular') {
+            document.getElementById('post-job-form').reset();
+            const radios = document.getElementsByName('listingType');
+            radios.forEach(r => {
+                r.checked = (r.value === defaultType);
+            });
+            togglePostTypeFields();
+            document.getElementById('post-modal').classList.remove('hidden');
+        }
+
+        function togglePostTypeFields() {
+            const selected = document.querySelector('input[name="listingType"]:checked').value;
+            const urgencyWrapper = document.getElementById('urgency-input-wrapper');
+            const urgencyInput = document.getElementById('post-urgency');
+            if (selected === 'reliever') {
+                urgencyWrapper.classList.remove('hidden');
+                urgencyInput.required = true;
+            } else {
+                urgencyWrapper.classList.add('hidden');
+                urgencyInput.required = false;
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function submitApplication(event) {
+            event.preventDefault();
+            closeModal('detail-modal');
+            showToast(`Application sent to ${activeJobModalItem.company}! Expect an SMS/Viber call from their Production Head.`);
+        }
+
+        function submitOperatorInvite(event) {
+            event.preventDefault();
+            closeModal('operator-modal');
+            showToast('Shift dispatch sent via SMS & PrintJobs PH alert!');
+        }
+
+        function handleCreateListing(event) {
+            event.preventDefault();
+            const type = document.querySelector('input[name="listingType"]:checked').value;
+            const title = document.getElementById('post-title').value.trim();
+            const company = document.getElementById('post-company').value.trim();
+            const machineCategory = document.getElementById('post-machine').value;
+            const machineTag = document.getElementById('post-machine-tag').value.trim();
+            const region = document.getElementById('post-region').value;
+            const trade = document.getElementById('post-trade').value;
+            const pay = document.getElementById('post-pay').value.trim();
+            const shift = document.getElementById('post-shift').value.trim();
+            const urgency = document.getElementById('post-urgency').value.trim();
+            const desc = document.getElementById('post-desc').value.trim();
+
+            const newEntry = {
+                id: 'job-' + Date.now(),
+                type: type,
+                title: title,
+                company: company,
+                verified: true,
+                city: region.split('/')[0].trim(),
+                region: region,
+                machineCategory: machineCategory,
+                machineTags: [machineTag, machineCategory],
+                trade: trade,
+                pay: pay,
+                shift: shift,
+                urgencyBadge: type === 'reliever' ? (urgency || 'URGENT: Immediate Shift') : null,
+                postedAgo: 'Just now',
+                description: desc,
+                perks: type === 'reliever'
+                    ? 'Same-day payout upon shift sign-off + meal allowance.'
+                    : 'Government mandated benefits, OT pay, and trade allowances.'
+            };
+
+            jobListings.unshift(newEntry);
+            updateBadgeCounts();
+            closeModal('post-modal');
+            switchTab(type);
+            showToast(`Published "${title}" to ${type === 'reliever' ? 'Reliever / On-Call Board' : 'Regular Job Openings'}!`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateBadgeCounts();
+            applyFilters();
+        });
+    </script>
+</body>
+</html>
